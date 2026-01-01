@@ -1,0 +1,87 @@
+PHASE1:
+“Long-running synchronous work blocks the event loop.”  
+            or
+“CPU-bound synchronous code prevents the event loop from processing other requests.”
+Requests should enqueue work, not perform work.
+
+=>Think of Node.js as:
+One chef (JS thread)
+Many orders (requests)
+If the chef:
+Waits for food to cook (I/O) → fine
+Starts chopping vegetables for 30 minutes (CPU loop) → restaurant stops
+
+Event Loop=> The Event Loop is the mechanism in Node.js that continuously checks for pending tasks and executes their callbacks on the single JavaScript thread when it becomes free.
+
+PHASE2:Request lifecycle ≠ task lifecycle
+Request lifecycle and task lifecycle are not the same.
+An HTTP request is short-lived and exists only to trigger or query work.
+A job represents a unit of work that may outlive the request and has its own state transitions (pending → processing → completed).
+            or
+A request lifecycle is limited to receiving and responding to a client.
+A task (job) lifecycle represents the execution of work and can exist independently of the request that triggered it.
+
+PHASE3:
+An API request should not perform long-running work.
+It should enqueue work and return immediately.
+
+
+PHASE4:
+In production systems, API servers act as producers that enqueue work and respond quickly to clients, while worker processes consume jobs asynchronously in the background.
+This separation improves responsiveness, scalability, and fault isolation, allowing workers to be scaled independently of request handling.
+
+Before (Phase 1)
+Request → CPU work → Response
+
+After (Phase 4)
+Request → Queue → Response
+                ↓
+             Worker
+                ↓
+              CPU work
+
+The request lifecycle is over, but the job lifecycle continues.
+
+“This won’t work because processes don’t share memory”
+A queue must live in a shared medium, not in process memory.
+Examples of shared media:
+Redis
+Database
+File system
+Message broker
+External service
+
+PHASE5:
+Job execution is not guaranteed to succeed.
+Each job must track its attempts, failure reasons, and final state.
+Retrying failed jobs is a core responsibility of background processing systems.
+worker was unable to access queue.
+worker and queue were on different server so their memory space was different. so there queues were isolated.
+
+//this file is the shared memory - jobs.json
+//API can only append jobs
+//Worker can only claim + update jobs
+//Status drives behavior
+
+because of shred memory worker can access queue. we move queue from memory to fileSystem.
+Persistence alone is not enough
+Shared storage without coordination is dangerous
+Concurrency is the real enemy
+
+PHASE6: “How do we ensure that only ONE worker can claim a job?”
+=>Create a lock file: job-<id>.lock
+  If lock exists → another worker owns it
+  If lock does not exist → this worker claims job
+Q => If a worker crashes after acquiring a lock but before          completing the job, what happens to that job?
+=> The worker successfully acquires the lock
+   The job status is typically set to:
+   processing (or remains pending, depending on implementation)
+   The worker crashes before completion
+   The lock remains
+   No other worker can acquire the job
+   Result:
+   The job becomes stuck forever.
+At-least-once means: the job will be executed one or more times, but never zero times.
+Excatly-once: then job may never run at all, silent failure,lost data,broke trust.
+Q: If a job can run more than once, how do you make it safe?
+A: By designing the job logic to be idempotent, so repeated execution does not cause incorrect side effects.

@@ -1,0 +1,45 @@
+[
+  {
+    "id": 1767260124256,
+    "type": "HEAVY_JOB",
+    "status": "completed",
+    "attempts": 2,
+    "maxAttempts": 3,
+    "lockedAt": null,
+    "lastError": "Random failure"
+  },
+  {
+    "id": 1767260125446,
+    "type": "HEAVY_JOB",
+    "status": "completed",
+    "attempts": 2,
+    "maxAttempts": 3,
+    "lockedAt": null,
+    "lastError": "Random failure"
+  },
+  {
+    "id": 1767260126362,
+    "type": "HEAVY_JOB",
+    "status": "completed",
+    "attempts": 0,
+    "maxAttempts": 3,
+    "lockedAt": null
+  },
+  {
+    "id": 1767260127088,
+    "type": "HEAVY_JOB",
+    "status": "completed",
+    "attempts": 0,
+    "maxAttempts": 3,
+    "lockedAt": null
+  },
+  {
+    "id": 1767260127941,
+    "type": "HEAVY_JOB",
+    "status": "completed",
+    "attempts": 1,
+    "maxAttempts": 3,
+    "lockedAt": null,
+    "lastError": "Random failure"
+  }
+]
